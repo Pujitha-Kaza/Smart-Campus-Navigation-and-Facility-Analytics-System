@@ -17,6 +17,10 @@ int main() {
     emptyTree.displayPostorder(emptyOutput);
     assert(emptyOutput.str() == "No departments are loaded.\n");
 
+    std::ostringstream emptyLevelOrderOutput;
+    emptyTree.displayLevelOrder(emptyLevelOrderOutput);
+    assert(emptyLevelOrderOutput.str() == "No departments are loaded.\n");
+
     DepartmentTree tree;
     std::ostringstream loadOutput;
     std::ostringstream loadErrors;
@@ -34,6 +38,13 @@ int main() {
               "College of Engineering -> Mathematics -> Physics -> "
               "College of Science -> University\n");
 
-    std::cout << "Department postorder tests passed.\n";
+    std::ostringstream levelOrderOutput;
+    tree.displayLevelOrder(levelOrderOutput);
+    assert(levelOrderOutput.str()
+           == "University -> College of Engineering -> College of Science -> "
+              "Computer Science -> Electrical Engineering -> Mathematics -> "
+              "Physics\n");
+
+    std::cout << "Department traversal tests passed.\n";
     return 0;
 }

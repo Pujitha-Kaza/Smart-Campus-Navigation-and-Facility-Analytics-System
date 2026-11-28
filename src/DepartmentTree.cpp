@@ -9,6 +9,7 @@
 #include <cctype>
 #include <fstream>
 #include <ostream>
+#include <queue>
 #include <utility>
 
 // Creates a department node and records its parent without taking ownership of it.
@@ -193,6 +194,35 @@ void DepartmentTree::displayPostorder(std::ostream& output) const {
 
     bool firstName = true;
     displayPostorder(root.get(), firstName, output);
+    output << '\n';
+}
+
+// Prints departments breadth-first while preserving sibling insertion order.
+void DepartmentTree::displayLevelOrder(std::ostream& output) const {
+    if (root == nullptr) {
+        output << "No departments are loaded.\n";
+        return;
+    }
+
+    std::queue<const DepartmentNode*> pending;
+    pending.push(root.get());
+    bool firstName = true;
+
+    while (!pending.empty()) {
+        const DepartmentNode* current = pending.front();
+        pending.pop();
+
+        if (!firstName) {
+            output << " -> ";
+        }
+        output << current->name;
+        firstName = false;
+
+        for (const std::unique_ptr<DepartmentNode>& child : current->children) {
+            pending.push(child.get());
+        }
+    }
+
     output << '\n';
 }
 

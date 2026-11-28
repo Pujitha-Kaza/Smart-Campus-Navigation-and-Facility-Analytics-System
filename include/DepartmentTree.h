@@ -62,6 +62,9 @@ public:
     // Displays the postorder sequence without indentation.
     void displayPostorder(std::ostream& output) const;
 
+    // Displays the level-order sequence without indentation.
+    void displayLevelOrder(std::ostream& output) const;
+
     // Reports whether the tree contains no departments.
     bool empty() const;
 
