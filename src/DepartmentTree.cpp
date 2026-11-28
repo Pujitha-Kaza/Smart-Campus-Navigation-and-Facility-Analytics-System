@@ -1,6 +1,6 @@
 /*
  * File: DepartmentTree.cpp
- * Purpose: Implements department loading, searching, insertion, and preorder displays.
+ * Purpose: Implements department loading, searching, insertion, and tree traversals.
  * Author: Gonul
  */
 
@@ -184,6 +184,18 @@ void DepartmentTree::displayPreorder(std::ostream& output) const {
     output << '\n';
 }
 
+// Prints the postorder sequence on one line without hierarchy indentation.
+void DepartmentTree::displayPostorder(std::ostream& output) const {
+    if (root == nullptr) {
+        output << "No departments are loaded.\n";
+        return;
+    }
+
+    bool firstName = true;
+    displayPostorder(root.get(), firstName, output);
+    output << '\n';
+}
+
 // Checks whether a root is present.
 bool DepartmentTree::empty() const {
     return root == nullptr;
@@ -329,4 +341,20 @@ void DepartmentTree::displayPreorder(const DepartmentNode* node,
     for (const std::unique_ptr<DepartmentNode>& child : node->children) {
         displayPreorder(child.get(), firstName, output);
     }
+}
+
+// Visits every child from left to right before printing its parent.
+void DepartmentTree::displayPostorder(const DepartmentNode* node,
+                                      bool& firstName,
+                                      std::ostream& output) {
+    for (const std::unique_ptr<DepartmentNode>& child : node->children) {
+        displayPostorder(child.get(), firstName, output);
+    }
+
+    if (!firstName) {
+        output << " -> ";
+    }
+
+    output << node->name;
+    firstName = false;
 }

@@ -59,6 +59,9 @@ public:
     // Displays the preorder sequence without indentation.
     void displayPreorder(std::ostream& output) const;
 
+    // Displays the postorder sequence without indentation.
+    void displayPostorder(std::ostream& output) const;
+
     // Reports whether the tree contains no departments.
     bool empty() const;
 
@@ -114,6 +117,11 @@ private:
     static void displayPreorder(const DepartmentNode* node,
                                 bool& firstName,
                                 std::ostream& output);
+
+    // Recursively prints children before their parent in postorder.
+    static void displayPostorder(const DepartmentNode* node,
+                                 bool& firstName,
+                                 std::ostream& output);
 };
 
 #endif
