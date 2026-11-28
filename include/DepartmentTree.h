@@ -65,6 +65,9 @@ public:
     // Displays the level-order sequence without indentation.
     void displayLevelOrder(std::ostream& output) const;
 
+    // Displays total departments, leaf count, and tree height.
+    void displayStatistics(std::ostream& output) const;
+
     // Reports whether the tree contains no departments.
     bool empty() const;
 
@@ -125,6 +128,12 @@ private:
     static void displayPostorder(const DepartmentNode* node,
                                  bool& firstName,
                                  std::ostream& output);
+
+    // Recursively counts nodes that have no children.
+    static std::size_t countLeaves(const DepartmentNode* node);
+
+    // Recursively returns the greatest edge distance from this node to a leaf.
+    static std::size_t calculateHeight(const DepartmentNode* node);
 };
 
 #endif
