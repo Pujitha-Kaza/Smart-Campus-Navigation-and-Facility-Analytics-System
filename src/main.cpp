@@ -159,21 +159,15 @@ int main(int argc, char* argv[]) {
                 graph.bfsReachability(std::cin, std::cout);
                 break;
             case 6:
-                graph.shortestPath(std::cin, std::cout);
-                break;
-            case 7:
-                graph.connectivityReport(std::cout);
-                break;
-            case 8:
                 addDepartment(departments);
                 break;
-            case 9:
+            case 7:
                 searchDepartment(departments);
                 break;
-            case 10:
+            case 8:
                 departments.displayHierarchy(std::cout);
                 break;
-            case 11:
+            case 9:
                 departments.displayPreorder(std::cout);
                 break;
             case 0:
