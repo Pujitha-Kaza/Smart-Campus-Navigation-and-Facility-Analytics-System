@@ -57,11 +57,11 @@ bool CampusGraph::loadBuildings(const string& filename) { // loads all buildings
 	string line;
 	int count = 0;
 	while (getline(input, line)) {
-		line = trime(line);
+		line = trim(line);
 		if (line.empty() || line[0] == '#') {
 			continue;
 		}
-		if (findBuilding(line != -1) {
+		if (findBuilding(line) != -1) {
 			continue;
 		}
 		buildings.push_back(line);
@@ -93,8 +93,8 @@ bool CampusGraph::loadConnections(const string& filename) { // loads connections
 			rejected++;
 			continue;
 		}
-		string buildingA = trime(line.substr(0, divider));
-		string buildingB = trime(line.substr(divider + 1));
+		string buildingA = trim(line.substr(0, divider));
+		string buildingB = trim(line.substr(divider + 1));
 		int indexA = findBuilding(buildingA);
 		int indexB = findBuilding(buildingB);
 		if (indexA == -1 || indexB == -1) { // if unknown building is found
