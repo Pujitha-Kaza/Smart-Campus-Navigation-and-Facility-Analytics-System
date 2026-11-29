@@ -41,7 +41,7 @@ bool parseMenuChoice(const std::string& input, int& choice) {
     parser >> choice;
     if (!parser) return false;
     parser >> std::ws;
-    return parser.eof() && choice >= 0 && choice <= 11;
+    return parser.eof() && choice >= 0 && choice <= 17;
 }
 
 void printMenu(std::ostream& output) {
@@ -51,12 +51,10 @@ void printMenu(std::ostream& output) {
            << "3. View campus graph\n"
            << "4. Display graph counts and degrees\n"
            << "5. Find reachable buildings (BFS)\n"
-           << "6. Find shortest path\n"
-           << "7. Display connectivity report\n"
-           << "8. Add department\n"
-           << "9. Search department\n"
-           << "10. Display department hierarchy\n"
-           << "11. Run preorder traversal\n"
+           << "6. Add department\n"
+           << "7. Search department\n"
+           << "8. Display department hierarchy\n"
+           << "9 Run preorder traversal\n"
            << "0. Exit\n";
 }
 
@@ -161,10 +159,10 @@ int main(int argc, char* argv[]) {
                 graph.bfsReachability(std::cin, std::cout);
                 break;
             case 6:
-                graph.shortestPath(std:cin, std:cout);
+                graph.shortestPath(std::cin, std::cout);
                 break;
             case 7:
-                graph.connectivityReport(std:cout);
+                graph.connectivityReport(std::cout);
                 break;
             case 8:
                 addDepartment(departments);
