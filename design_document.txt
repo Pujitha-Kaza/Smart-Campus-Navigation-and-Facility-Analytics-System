@@ -44,3 +44,12 @@ not increment the collision count. Duplicate facility IDs compare after
 uppercasing, so the first accepted record remains stored; repeated facility
 names are allowed. Since buckets grow dynamically, insertion never fails due
 to a full table.
+
+Facility name and category searches scan the accepted facility vector and compare
+complete values after trimming the query and converting ASCII letters to
+uppercase. Matches are displayed in accepted file order, so facilities with a
+shared name are all retained and returned. The category report groups values by
+the same case-insensitive key, keeps the spelling from the first accepted
+facility in each group, and calculates each percentage from the total number of
+accepted facilities. The empty-database report prints a zero total without
+dividing by zero.

@@ -76,6 +76,28 @@ void testValidationAndSearch() {
     std::ostringstream missing;
     assert(!database.searchById("f999", missing));
     assert(missing.str().find("F999 was not found") != std::string::npos);
+
+    std::ostringstream sameName;
+    assert(database.searchByName(" shared name ", sameName) == 3);
+    assert(sameName.str().find("Matching facilities: 3") != std::string::npos);
+    assert(sameName.str().find("F001") < sameName.str().find("F008"));
+    assert(sameName.str().find("F008") < sameName.str().find("F010"));
+    std::ostringstream absentName;
+    assert(database.searchByName("missing name", absentName) == 0);
+    assert(absentName.str().find("Matching facilities: 0") != std::string::npos);
+
+    std::ostringstream categoryMatches;
+    assert(database.searchByCategory(" gEnErAl ", categoryMatches) == 3);
+    assert(categoryMatches.str().find("Matching facilities: 3") != std::string::npos);
+    std::ostringstream absentCategory;
+    assert(database.searchByCategory("Missing Category", absentCategory) == 0);
+    assert(absentCategory.str().find("Matching facilities: 0") != std::string::npos);
+
+    std::ostringstream categoryReport;
+    database.displayCategoryReport(categoryReport);
+    assert(categoryReport.str().find("Category: General | Count: 3 | Percentage: 60.0%")
+           != std::string::npos);
+    assert(categoryReport.str().find("Total facilities: 5") != std::string::npos);
 }
 
 // Proves that colliding accepted IDs increment the counter and duplicates do not.
@@ -134,6 +156,14 @@ void testEmptyDatabase() {
     std::ostringstream absent;
     assert(!database.searchById("F999", absent));
     assert(absent.str().find("F999 was not found") != std::string::npos);
+    std::ostringstream noName;
+    assert(database.searchByName("Anything", noName) == 0);
+    std::ostringstream noCategory;
+    assert(database.searchByCategory("Anything", noCategory) == 0);
+    std::ostringstream emptyReport;
+    database.displayCategoryReport(emptyReport);
+    assert(emptyReport.str().find("No facility categories are available.") != std::string::npos);
+    assert(emptyReport.str().find("Total facilities: 0") != std::string::npos);
 }
 
 // Runs the focused facility test suite.
