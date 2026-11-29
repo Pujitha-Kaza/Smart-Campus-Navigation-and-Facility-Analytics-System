@@ -55,20 +55,26 @@ bool CampusGraph::loadBuildings(const string& filename) { // loads all buildings
 		return false;
 	}
 	string line;
-	int count = 0;
+	int accepted = 0;
+	int rejected = 0;
+	int lineNumber = 0;
 	while (getline(input, line)) {
+		lineNumber++;
 		line = trim(line);
 		if (line.empty() || line[0] == '#') {
 			continue;
 		}
 		if (findBuilding(line) != -1) {
+			cout << "Rejected: " << line << " is a duplicate building." << endl;
+			rejected++
 			continue;
 		}
 		buildings.push_back(line);
 		adjacency.push_back(vector<int>());
-		count++;
+		accepted++;
 	}
 	cout << count << " building(s) loaded." << endl;
+	cout << rejected << " record(s) have been rejected." << endl;
 	return true;
 }
  
@@ -79,17 +85,18 @@ bool CampusGraph::loadConnections(const string& filename) { // loads connections
 		return false;
 	}
 	string line;
-	int loaded = 0;
+	int accepted = 0;
 	int rejected = 0;
+	int lineNumber = 0;
 	while (getline(input, line)) {
-		if (!line.empty() && line.back() == '\r') {
-			line.pop_back();
-		}
+		lineNumber++;
+		line = trim(line);
 		if (line.empty() || line[0] == '#') {
 			continue;
 		}
 		size_t divider = line.find('|');
 		if (divider == string::npos) {
+			cout << "Rejected: " << line << " has a missing '|'." << endl;
 			rejected++;
 			continue;
 		}
@@ -115,13 +122,13 @@ bool CampusGraph::loadConnections(const string& filename) { // loads connections
 			}
 		}
 		if (duplicate) {
-			cout << "Rejected: " << line << " has another duplicate." << endl;
+			cout << "Rejected: " << line << " has another duplicate/it's a reversed connection." << endl;
 			rejected++;
 			continue;
 		}
 		adjacency[indexA].push_back(indexB);
 		adjacency[indexB].push_back(indexA);
-		loaded++;
+		accepted++;
 	}
 	cout << loaded << " connection(s) loaded." << endl;
 	cout << rejected << " record(s) have been rejected." << endl;
