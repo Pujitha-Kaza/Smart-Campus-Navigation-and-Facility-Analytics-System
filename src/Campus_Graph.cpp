@@ -10,8 +10,19 @@ using namespace std;
 
 CampusGraph::CampusGraph() {}
 
-string CampusGraph::normalize(const string& text) const {
+string CampusGraph::trim(const string& text) const {
 	string result = text;
+	while (!result.empty() && isspace(result.front())) {
+		result.erase(result.begin());
+	}
+	while (!result.empty() && isspace(result.back())) {
+		result.pop_back();
+	}
+	return result;
+}
+
+string CampusGraph::normalize(const string& text) const {
+	string result = trim(text);
 	if (!result.empty() && result.back() == '\r') { // remove carriage return
 		result.pop_back();
 	}
@@ -21,7 +32,7 @@ string CampusGraph::normalize(const string& text) const {
 	while (!result.empty() && isspace(result.back())) { // remove back
 		result.pop_back();
 	}
-	for (int i = 0; i < result.length(); i++) { // lowercase the input
+	for (size_t i = 0; i < result.length(); i++) { // lowercase the input
 		result[i] = tolower(result[i]);
 	}
 	return result;
@@ -29,7 +40,7 @@ string CampusGraph::normalize(const string& text) const {
 
 int CampusGraph::findBuilding(const string& name) const { // building search
   string target = normalize(name);
-  for (int i = 0; i < buildings.size(); i++) {
+  for (size_t i = 0; i < buildings.size(); i++) {
     if (normalize(buildings[i]) == target) {
       return i;
     }
@@ -46,13 +57,13 @@ bool CampusGraph::loadBuildings(const string& filename) { // loads all buildings
 	string line;
 	int count = 0;
 	while (getline(input, line)) {
-		if (!line.empty() && line.back() == '\r') {
-			line.pop_back();
-		}
-		if (line.empty()) {
+		line = trime(line);
+		if (line.empty() || line[0] == '#') {
 			continue;
 		}
-		
+		if (findBuilding(line != -1) {
+			continue;
+		}
 		buildings.push_back(line);
 		adjacency.push_back(vector<int>());
 		count++;
@@ -82,8 +93,8 @@ bool CampusGraph::loadConnections(const string& filename) { // loads connections
 			rejected++;
 			continue;
 		}
-		string buildingA = line.substr(0, divider);
-		string buildingB = line.substr(divider + 1);
+		string buildingA = trime(line.substr(0, divider));
+		string buildingB = trime(line.substr(divider + 1));
 		int indexA = findBuilding(buildingA);
 		int indexB = findBuilding(buildingB);
 		if (indexA == -1 || indexB == -1) { // if unknown building is found
@@ -117,51 +128,51 @@ bool CampusGraph::loadConnections(const string& filename) { // loads connections
 	return true;
 }
 
-void CampusGraph::displayGraph() const { // displays graph
+void CampusGraph::displayGraph(std::ostream& output) const { // displays graph
 	if (buildings.empty()) {
-		cout << "No buildings in campus graph." << endl;
+		output << "No buildings in campus graph." << endl;
 		return;
 	}
-	cout << "\nCampus Graph\n";
-	for (int i = 0; i < buildings.size(); i++) {
-		cout << buildings[i] << ": ";
+	output << "\nCampus Graph\n";
+	for (size_t i = 0; i < buildings.size(); i++) {
+		output << buildings[i] << ": ";
 		if (adjacency[i].empty()) {
-			cout << "(no connections)";
+			output << "(no connections)";
 		}
 		else {
-			for (int j = 0; j < adjacency[i].size(); j++) {
-				cout << buildings[adjacency[i][j]];
+			for (size_t j = 0; j < adjacency[i].size(); j++) {
+				output << buildings[adjacency[i][j]];
 				if (j < adjacency[i].size() - 1) {
-					cout << ", ";
+					output << ", ";
 				}
 			}
 		}
-		cout << endl;
+		output << endl;
 	}
 }
 
-void CampusGraph::displayStatistics() const { // displays graph stats
+void CampusGraph::displayStatistics(std::ostream& output) const { // displays graph stats
 	int totalConnections = 0;
-	for (int i = 0; i < adjacency.size(); i++) {
+	for (size_t i = 0; i < adjacency.size(); i++) {
 		totalConnections += adjacency[i].size();
 	}
 	totalConnections /= 2;
-	cout << "\nGraph Statistics\n";
-	cout << "Total Buildings: " << buildings.size() << endl;
-	cout << "Total Connections: " << totalConnections << endl;
-	cout << "\nDegrees\n";
-	for (int i = 0; i < buildings.size(); i++) {
-		cout << buildings[i] << ": " << adjacency[i].size() << endl;
+	output << "\nGraph Statistics\n";
+	output << "Total Buildings: " << buildings.size() << endl;
+	output << "Total Connections: " << totalConnections << endl;
+	output << "\nDegrees\n";
+	for (size_t i = 0; i < buildings.size(); i++) {
+		output << buildings[i] << ": " << adjacency[i].size() << endl;
 	}
 }
 
-void CampusGraph::bfsReachability() const { // BFS reachability implementation
+void CampusGraph::bfsReachability(std::istream& input, std::ostream& output) const { // BFS reachability implementation
 	string startBuilding;
-	cout << "Enter starting building: ";
-	getline(cin, startBuilding);
+	output << "Enter starting building: ";
+	getline(input, startBuilding);
 	int start = findBuilding(startBuilding);
 	if (start == -1) {
-		cout << "Building not found." << endl;
+		output << "Building not found." << endl;
 		return;
 	}
 	vector<bool> visited(buildings.size(), false);
@@ -171,12 +182,12 @@ void CampusGraph::bfsReachability() const { // BFS reachability implementation
 	distance[start] = 0;
 	q.push(start);
 	int reachableCount = 0;
-	cout << "\nReachable Buildings\n";
+	output << "\nReachable Buildings\n";
 	while (!q.empty()) {
 		int current = q.front();
 		q.pop();
 		reachableCount++;
-		cout << buildings[current] << "( " << distance[current] << ")" << endl;
+		output << buildings[current] << " (" << distance[current] << ")" << endl;
 		for (int neighbor : adjacency[current]) {
 			if (!visited[neighbor]) {
 				visited[neighbor] = true;
@@ -185,31 +196,32 @@ void CampusGraph::bfsReachability() const { // BFS reachability implementation
 			}
 		}
 	}
-	cout << "\nReachable: " << reachableCount << " of " << buildings.size() << endl;
+	output << "\nReachable: " << reachableCount << " of " << buildings.size() << endl;
 }
 
-void CampusGraph::shortestPath() const{ // uses BFS to find the shortest path
+void CampusGraph::shortestPath(std::istream& input, std::ostream& output) const{ // uses BFS to find the shortest path
 	string startBuilding;
 	string endBuilding;
 	
-	cout << "Enter starting building: ";
-	getline(cin, startBuilding);
-	cout << "Enter destination building: ";
-	getline(cin, endBuilding);
+	output << "Enter starting building: ";
+	getline(input, startBuilding);
+	output << "Enter destination building: ";
+	getline(input, endBuilding);
 	
 	int start = findBuilding(startBuilding);
 	int end = findBuilding(endBuilding);
 	if (start == -1) {
-		cout << "Unknown building: " << startBuilding << endl;
+		output << "Unknown building: " << startBuilding << endl;
 		return;
 	}
 	if (end == -1) {
-		cout << "Unknown building: " << endBuilding << endl;
+		output << "Unknown building: " << endBuilding << endl;
 		return;
+	}
 	if (start == end) {
-		cout << "\nPath:\n";
-		cout << buildings[start] << endl;
-		cout << "Connection: 0\n";
+		output << "\nPath:\n";
+		output << buildings[start] << endl;
+		output << "Connections: 0\n";
 		return;
 	}
 	vector<bool> visited(buildings.size(), false);
@@ -234,7 +246,7 @@ void CampusGraph::shortestPath() const{ // uses BFS to find the shortest path
 		}
 	}
 	if (!found) {
-		cout << "No path exists" << endl;
+		output << "No path exists" << endl;
 		return;
 	}
 	vector<int> path;
@@ -244,18 +256,18 @@ void CampusGraph::shortestPath() const{ // uses BFS to find the shortest path
 		current = parent[current];
 	}
 	reverse(path.begin(), path.end());
-	cout << "\nShortest Path\n";
+	output << "\nShortest Path\n";
 	for (int vertex : path) {
-		cout << buildings[vertex] << endl;
+		output << buildings[vertex] << endl;
 	}
-	cout << "\nConnections: " << path.size() - 1 << endl;
+	output << "\nConnections: " << path.size() - 1 << endl;
 }
 
-void CampusGraph::connectivityReport() const { // display total buildings, total connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components
+void CampusGraph::connectivityReport(std::ostream& output) const { // display total buildings, total connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components
 	if (buildings.empty()) {
-		cout << "\nConnectivity Report\n";
-		cout << "Total Buildings: 0\n";
-		cout << "Total Connections: 0\n";
+		output << "\nConnectivity Report\n";
+		output << "Total Buildings: 0\n";
+		output << "Total Connections: 0\n";
 		return;
 	}
 	int totalConnections = 0;
@@ -263,9 +275,9 @@ void CampusGraph::connectivityReport() const { // display total buildings, total
 		totalConnections += adjacency[i].size();
 	}
 	totalConnections /= 2;
-	cout << "\nConnectivity Report\n";
-	cout << "Total Buildings: " << buildings.size() << endl;
-	cout << "Total Connections: " << totalConnections << endl;
+	output << "\nConnectivity Report\n";
+	output << "Total Buildings: " << buildings.size() << endl;
+	output << "Total Connections: " << totalConnections << endl;
 	
 	size_t highestDegree = 0;
 	for (size_t i = 0; i < adjacency.size(); i++) {
@@ -273,22 +285,22 @@ void CampusGraph::connectivityReport() const { // display total buildings, total
 			highestDegree = adjacency[i].size();
 		}
 	}
-	cout << "\nHighest Degree Building(s):";
+	output << "\nHighest Degree Building(s): ";
 	for (size_t i = 0; i < adjacency.size(); i++) {
 		if (adjacency[i].size() == highestDegree) {
-			cout << buildings[i] << " (" << highestDegree << ")" << endl;
+			output << buildings[i] << " (" << highestDegree << ")" << endl;
 		}
 	}
-	cout << "\nIsolated Buildings:";
+	output << "\nIsolated Buildings: ";
 	bool foundIsolated = false;
 	for (size_t i = 0; i < adjacency.size(); i++) {
 		if (adjacency[i].empty()) {
-			cout << buildings[i] << endl;
+			output << buildings[i] << endl;
 			foundIsolated = true;
 		}
 	}
 	if (!foundIsolated) {
-		cout << "None" << endl;
+		output << "None" << endl;
 	}
 	vector<bool> visited(buildings.size(), false);
 	int components = 0;
@@ -300,7 +312,7 @@ void CampusGraph::connectivityReport() const { // display total buildings, total
 			q.push(i);
 			while (!q.empty()) {
 				int current = q.front();
-				q.pop;
+				q.pop();
 				for (int neighbor : adjacency[current]) {
 					if (!visited[neighbor]) {
 						visited[neighbor] = true;
@@ -310,5 +322,5 @@ void CampusGraph::connectivityReport() const { // display total buildings, total
 			}
 		}
 	}
-	cout << "\nConnected Components: " << components << endl;
+	output << "\nConnected Components: " << components << endl;
 }
