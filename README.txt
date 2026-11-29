@@ -3,9 +3,9 @@ SMART CAMPUS NAVIGATION AND FACILITY ANALYTICS SYSTEM
 Purpose
 -------
 This C++17 program loads campus buildings, walkway connections, facilities, and
-departments. Milestone 1 provides facility lookup through a custom hash table,
-an undirected campus graph with breadth-first reachability, and an academic
-department general tree. Records and expected results are never hard-coded.
+departments. It provides facility lookup through a custom hash table, an
+undirected campus graph with breadth-first operations, and an academic department
+general tree. Records and expected results are never hard-coded.
 
 Build and Run
 -------------
@@ -52,6 +52,8 @@ Directory Layout
                              Member A's facility-validation fixture
   testdata/facility_tests.cpp
                              Focused FacilityDatabase assertion driver
+  testdata/department_final_tests.cpp
+                             Final DepartmentTree assertion driver
   testdata/hash_collision/  Custom hash collision and duplicate-ID case
   testdata/integration_validation/
                              Cross-module invalid-record cases
@@ -59,7 +61,7 @@ Directory Layout
   README.txt                Build, run, and layout instructions
   CONTRIBUTIONS.txt         Member ownership and shared work
   design_document.txt       Data-structure and integration design
-  test_results.txt          Milestone 1 tests and recorded results
+  test_results.txt          Milestone 1 and Final tests and recorded results
   .gitignore                Excludes executables, objects, and editor files
 
 Implementation Overview
@@ -68,7 +70,9 @@ FacilityDatabase retains accepted facilities in file order and uses the custom
 FacilityHashTable for ID lookup. The table uses polynomial hashing and separate
 chaining. CampusGraph uses an adjacency list; it preserves building and neighbor
 insertion order and performs BFS with a queue. DepartmentTree is a general tree
-whose nodes own a dynamic list of children through unique_ptr.
+whose nodes own a dynamic list of children through unique_ptr. Its Final
+operations include recursive postorder, queue-based level-order, and statistics
+for total departments, leaf departments, and tree height.
 
 Before submission, build and run these same commands on a UNT CSE CELL machine
 and record that separate environment check in test_results.txt.
