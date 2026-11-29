@@ -188,7 +188,7 @@ void CampusGraph::bfsReachability() const { // BFS reachability implementation
 	cout << "\nReachable: " << reachableCount << " of " << buildings.size() << endl;
 }
 
-void CampusGraph::shortestPath() const{
+void CampusGraph::shortestPath() const{ // uses BFS to find the shortest path
 	string startBuilding;
 	string endBuilding;
 	
@@ -251,7 +251,7 @@ void CampusGraph::shortestPath() const{
 	cout << "\nConnections: " << path.size() - 1 << endl;
 }
 
-void CampusGraph::connectivityReport() const {
+void CampusGraph::connectivityReport() const { // display total buildings, total connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components
 	if (buildings.empty()) {
 		cout << "\nConnectivity Report\n";
 		cout << "Total Buildings: 0\n";
