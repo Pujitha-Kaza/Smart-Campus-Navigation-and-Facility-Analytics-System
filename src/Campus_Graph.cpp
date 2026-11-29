@@ -324,3 +324,6 @@ void CampusGraph::connectivityReport(std::ostream& output) const { // display to
 	}
 	output << "\nConnected Components: " << components << endl;
 }
+const std::vector<std::string>& CampusGraph::getBuildings() const {
+	return buildings;
+}
