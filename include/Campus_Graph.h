@@ -3,6 +3,8 @@
 
 #include <string>
 #include <vector>
+#include <istream>
+#include <ostream>
 
 using namespace std;
 
@@ -11,18 +13,19 @@ class CampusGraph {
     vector<string> buildings;
     vector<vector<int>> adjacency;
     int findBuilding(const string& name) const;
-	int normalize(const string& text) const;
+	string normalize(const string& text) const;
+	string trim(const string& text) const;
 
   public:
     CampusGraph();
 	bool loadBuildings(const string& filename);
 	bool loadConnections(const string& filename);
-    void displayGraph() const;
-    void displayStatistics() const;
-	void bfsReachability() const;
+    void displayGraph(std::ostream&) const;
+    void displayStatistics(std::ostream&) const;
+	void bfsReachability(std::istream&, std::ostream&) const;
 	
-	void shortestPath() const;
-	void connectivityReport() const;
+	void shortestPath(std::istream& input, std::ostream& output) const;
+	void connectivityReport(std::ostream& output) const;
 };
 
 #endif
