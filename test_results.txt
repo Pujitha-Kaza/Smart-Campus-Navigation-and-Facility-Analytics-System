@@ -1,4 +1,4 @@
-MILESTONE 1 TEST RESULTS
+PROJECT TEST RESULTS
 
 Local environment: Apple clang 21.0.0, arm64 macOS
 Strict build command:
@@ -123,6 +123,56 @@ testdata/facility_tests.cpp src/FacilityDatabase.cpp src/FacilityHashTable.cpp
 -o /tmp/facility_tests; /tmp/facility_tests
 Expected: Clean strict compilation and every FacilityDatabase assertion passes.
 Actual: Clean compilation; "All FacilityDatabase tests passed."
+Result: PASS
+
+FINAL DEPARTMENT TREE TESTS (MEMBER C)
+
+TEST FINAL-TREE-1 - Postorder traversal
+Description: Display the sample department hierarchy in child-before-parent
+postorder and verify the empty-tree response.
+Input: testdata/department_final_tests.cpp using data/departments.txt and an
+empty DepartmentTree.
+Expected: Computer Science, Electrical Engineering, College of Engineering,
+Mathematics, Physics, College of Science, University; the empty tree displays a
+clear message.
+Actual: The exact postorder sequence and empty-tree message matched.
+Result: PASS
+
+TEST FINAL-TREE-2 - Level-order traversal
+Description: Traverse the sample hierarchy breadth-first with a queue and verify
+the empty-tree response.
+Input: testdata/department_final_tests.cpp using data/departments.txt and an
+empty DepartmentTree.
+Expected: University, College of Engineering, College of Science, Computer
+Science, Electrical Engineering, Mathematics, Physics; siblings retain insertion
+order.
+Actual: The exact level-order sequence, sibling order, and empty-tree message
+matched.
+Result: PASS
+
+TEST FINAL-TREE-3 - Department statistics
+Description: Calculate total departments, leaf departments, and height for an
+empty tree, a root-only tree, and the sample hierarchy.
+Input: Empty DepartmentTree; an in-memory Root node; data/departments.txt.
+Expected: Empty = 0 total, 0 leaves, height N/A; root-only = 1 total, 1 leaf,
+height 0; sample = 7 total, 4 leaves, height 2.
+Actual: All three sets of statistics matched exactly.
+Result: PASS
+
+TEST FINAL-TREE-4 - Strict compilation and runtime sanitizers
+Description: Compile and run the independent Final DepartmentTree assertion
+driver with strict warnings, then with AddressSanitizer and UndefinedBehaviorSanitizer.
+Input:
+  g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude
+  testdata/department_final_tests.cpp src/DepartmentTree.cpp
+  -o /tmp/department_final_tests
+  g++ -std=c++17 -Wall -Wextra -Wpedantic
+  -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude
+  testdata/department_final_tests.cpp src/DepartmentTree.cpp
+  -o /tmp/department_final_tests_sanitized
+Expected: Clean compilation, all assertions pass, and no sanitizer diagnostics.
+Actual: Both executions printed "Department traversal and statistics tests
+passed." No sanitizer error was reported.
 Result: PASS
 
 CELL ENVIRONMENT CHECK
