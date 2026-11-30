@@ -1,6 +1,6 @@
 /*
  * File: DepartmentTree.cpp
- * Purpose: Implements department loading, searching, insertion, and preorder displays.
+ * Purpose: Implements department loading, searching, insertion, and tree traversals.
  * Author: Gonul
  */
 
@@ -9,6 +9,7 @@
 #include <cctype>
 #include <fstream>
 #include <ostream>
+#include <queue>
 #include <utility>
 
 // Creates a department node and records its parent without taking ownership of it.
@@ -184,6 +185,62 @@ void DepartmentTree::displayPreorder(std::ostream& output) const {
     output << '\n';
 }
 
+// Prints the postorder sequence on one line without hierarchy indentation.
+void DepartmentTree::displayPostorder(std::ostream& output) const {
+    if (root == nullptr) {
+        output << "No departments are loaded.\n";
+        return;
+    }
+
+    bool firstName = true;
+    displayPostorder(root.get(), firstName, output);
+    output << '\n';
+}
+
+// Prints departments breadth-first while preserving sibling insertion order.
+void DepartmentTree::displayLevelOrder(std::ostream& output) const {
+    if (root == nullptr) {
+        output << "No departments are loaded.\n";
+        return;
+    }
+
+    std::queue<const DepartmentNode*> pending;
+    pending.push(root.get());
+    bool firstName = true;
+
+    while (!pending.empty()) {
+        const DepartmentNode* current = pending.front();
+        pending.pop();
+
+        if (!firstName) {
+            output << " -> ";
+        }
+        output << current->name;
+        firstName = false;
+
+        for (const std::unique_ptr<DepartmentNode>& child : current->children) {
+            pending.push(child.get());
+        }
+    }
+
+    output << '\n';
+}
+
+// Reports the required tree statistics, including the defined empty-tree values.
+void DepartmentTree::displayStatistics(std::ostream& output) const {
+    if (root == nullptr) {
+        output << "No departments are loaded.\n"
+               << "Total departments: 0\n"
+               << "Leaf departments: 0\n"
+               << "Tree height: N/A\n";
+        return;
+    }
+
+    output << "Total departments: " << departmentCount << '\n'
+           << "Leaf departments: " << countLeaves(root.get()) << '\n'
+           << "Tree height: " << calculateHeight(root.get()) << '\n';
+}
+
 // Checks whether a root is present.
 bool DepartmentTree::empty() const {
     return root == nullptr;
@@ -329,4 +386,47 @@ void DepartmentTree::displayPreorder(const DepartmentNode* node,
     for (const std::unique_ptr<DepartmentNode>& child : node->children) {
         displayPreorder(child.get(), firstName, output);
     }
+}
+
+// Visits every child from left to right before printing its parent.
+void DepartmentTree::displayPostorder(const DepartmentNode* node,
+                                      bool& firstName,
+                                      std::ostream& output) {
+    for (const std::unique_ptr<DepartmentNode>& child : node->children) {
+        displayPostorder(child.get(), firstName, output);
+    }
+
+    if (!firstName) {
+        output << " -> ";
+    }
+
+    output << node->name;
+    firstName = false;
+}
+
+// Counts this node when it is a leaf, otherwise totals the leaves below it.
+std::size_t DepartmentTree::countLeaves(const DepartmentNode* node) {
+    if (node->children.empty()) {
+        return 1;
+    }
+
+    std::size_t leafCount = 0;
+    for (const std::unique_ptr<DepartmentNode>& child : node->children) {
+        leafCount += countLeaves(child.get());
+    }
+    return leafCount;
+}
+
+// Calculates height in edges, so a leaf and a root-only tree both have height zero.
+std::size_t DepartmentTree::calculateHeight(const DepartmentNode* node) {
+    std::size_t greatestChildHeight = 0;
+
+    for (const std::unique_ptr<DepartmentNode>& child : node->children) {
+        const std::size_t childHeight = 1 + calculateHeight(child.get());
+        if (childHeight > greatestChildHeight) {
+            greatestChildHeight = childHeight;
+        }
+    }
+
+    return greatestChildHeight;
 }
