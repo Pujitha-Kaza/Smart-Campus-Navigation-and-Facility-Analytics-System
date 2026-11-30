@@ -1,4 +1,4 @@
-MILESTONE 1 DESIGN DOCUMENT
+PROJECT DESIGN DOCUMENT
 
 Program Structure
 -----------------
@@ -67,10 +67,22 @@ recursively releases all nodes when the root is reset or destroyed.
 
 Names are trimmed and compared case-insensitively. Recursive depth-first search
 finds a department. The parent pointer supplies the displayed parent and allows
-depth to be calculated by walking to the root. Both hierarchy display and the
-sequence traversal are preorder; hierarchy display adds four spaces per depth.
-An empty tree accepts a new root without prompting for a parent. A nonempty tree
-requires an existing parent and rejects duplicate names.
+depth to be calculated by walking to the root. Hierarchy display and the preorder
+sequence visit a parent before its children; hierarchy display adds four spaces
+per depth. An empty tree accepts a new root without prompting for a parent. A
+nonempty tree requires an existing parent and rejects duplicate names.
+
+The Final tree traversals preserve sibling insertion order. Postorder recursively
+visits every child from left to right before displaying its parent. Level-order
+uses a queue: it removes one node, displays it, and enqueues its children from
+left to right. This produces a breadth-first sequence without sorting or changing
+the stored tree.
+
+Department statistics use the maintained node count for the total. A recursive
+leaf counter counts a node only when its child vector is empty. Height is computed
+recursively as the greatest child height plus one, measured in edges; therefore,
+a root-only tree has height zero. The empty tree reports total zero, leaves zero,
+and height N/A instead of assigning it a numeric height.
 
 Loading and Error Handling
 --------------------------
