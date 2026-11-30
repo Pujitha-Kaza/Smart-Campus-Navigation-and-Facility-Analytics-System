@@ -41,7 +41,7 @@ bool parseMenuChoice(const std::string& input, int& choice) {
     parser >> choice;
     if (!parser) return false;
     parser >> std::ws;
-    return parser.eof() && choice >= 0 && choice <= 9;
+    return parser.eof() && choice >= 0 && choice <= 17;
 }
 
 void printMenu(std::ostream& output) {
@@ -54,7 +54,7 @@ void printMenu(std::ostream& output) {
            << "6. Add department\n"
            << "7. Search department\n"
            << "8. Display department hierarchy\n"
-           << "9. Run preorder traversal\n"
+           << "9 Run preorder traversal\n"
            << "0. Exit\n";
 }
 
