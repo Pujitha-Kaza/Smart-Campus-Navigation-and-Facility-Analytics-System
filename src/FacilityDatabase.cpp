@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <cctype>
 #include <fstream>
+#include <iomanip>
 #include <ostream>
+#include <utility>
 
 // Initializes an empty facility list and its index.
 FacilityDatabase::FacilityDatabase() : facilities(), index(kInitialCapacity) {}
@@ -101,9 +103,7 @@ FacilityLoadResult FacilityDatabase::loadFromFile(
 void FacilityDatabase::display(std::ostream& output) const {
     if (facilities.empty()) output << "No facilities are loaded.\n";
     for (const Facility& facility : facilities) {
-        output << "ID: " << facility.id << " | Name: " << facility.name
-               << " | Building: " << facility.building
-               << " | Category: " << facility.category << '\n';
+        displayFacility(facility, output);
     }
     output << "Total facilities: " << facilities.size() << '\n';
 }
@@ -120,10 +120,76 @@ bool FacilityDatabase::searchById(const std::string& id, std::ostream& output) c
         output << "Facility " << normalizedId << " was not found.\n";
         return false;
     }
-    output << "ID: " << facility->id << " | Name: " << facility->name
-           << " | Building: " << facility->building
-           << " | Category: " << facility->category << '\n';
+    displayFacility(*facility, output);
     return true;
+}
+
+// Prints every exact name match in accepted file order and returns the count.
+std::size_t FacilityDatabase::searchByName(const std::string& name, std::ostream& output) const {
+    const std::string requestedName = uppercase(trim(name));
+    std::size_t matches = 0;
+    for (const Facility& facility : facilities) {
+        if (uppercase(facility.name) == requestedName) {
+            displayFacility(facility, output);
+            ++matches;
+        }
+    }
+    if (matches == 0) output << "No facilities found with that name.\n";
+    output << "Matching facilities: " << matches << '\n';
+    return matches;
+}
+
+// Prints every exact category match in accepted file order and returns the count.
+std::size_t FacilityDatabase::searchByCategory(const std::string& category,
+                                               std::ostream& output) const {
+    const std::string requestedCategory = uppercase(trim(category));
+    std::size_t matches = 0;
+    for (const Facility& facility : facilities) {
+        if (uppercase(facility.category) == requestedCategory) {
+            displayFacility(facility, output);
+            ++matches;
+        }
+    }
+    if (matches == 0) output << "No facilities found in that category.\n";
+    output << "Matching facilities: " << matches << '\n';
+    return matches;
+}
+
+// Groups case-insensitively while retaining the first accepted category spelling.
+void FacilityDatabase::displayCategoryReport(std::ostream& output) const {
+    output << "Facility category report:\n";
+    if (facilities.empty()) {
+        output << "No facility categories are available.\n"
+               << "Total facilities: 0\n";
+        return;
+    }
+
+    std::vector<std::pair<std::string, std::size_t>> categoryCounts;
+    for (const Facility& facility : facilities) {
+        const std::string normalizedCategory = uppercase(facility.category);
+        auto found = std::find_if(categoryCounts.begin(), categoryCounts.end(),
+            [&normalizedCategory](const auto& entry) {
+                return uppercase(entry.first) == normalizedCategory;
+            });
+        if (found == categoryCounts.end()) {
+            categoryCounts.emplace_back(facility.category, 1);
+        } else {
+            ++found->second;
+        }
+    }
+
+    const std::ios::fmtflags originalFlags = output.flags();
+    const std::streamsize originalPrecision = output.precision();
+    output << std::fixed << std::setprecision(1);
+    for (const auto& entry : categoryCounts) {
+        const double percentage = static_cast<double>(entry.second) * 100.0
+                                / static_cast<double>(facilities.size());
+        output << "Category: " << entry.first << " | Count: " << entry.second
+               << " | Percentage: " << percentage << "%\n";
+    }
+    output.flags(originalFlags);
+    output.precision(originalPrecision);
+    output << "Total facilities: " << facilities.size() << '\n';
 }
 
 // Reports ordered facility count.
@@ -151,6 +217,13 @@ std::string FacilityDatabase::uppercase(const std::string& text) {
         character = static_cast<char>(std::toupper(static_cast<unsigned char>(character)));
     }
     return result;
+}
+
+// Writes a facility in the common display format.
+void FacilityDatabase::displayFacility(const Facility& facility, std::ostream& output) {
+    output << "ID: " << facility.id << " | Name: " << facility.name
+           << " | Building: " << facility.building
+           << " | Category: " << facility.category << '\n';
 }
 
 // Accepts exactly one F and three decimal digits.

@@ -179,3 +179,31 @@ CELL ENVIRONMENT CHECK
 The local tests above are complete. NFR-7 still requires a team member to run the
 strict build and sample execution on a UNT CSE CELL machine before submission.
 Do not mark that check PASS until it has actually been performed and recorded.
+
+FINAL FACILITY SEARCH AND REPORT TESTS (MEMBER A)
+
+Test F-21
+Description: Search complete facility names with case and outer whitespace ignored.
+Input: Search the validation fixture for " shared name ", then for "missing name".
+Expected: Return all three Shared Name facilities in accepted file order; return
+zero and a clear message for the missing name.
+Actual: Not run yet.
+Result: NOT RUN
+
+Test F-22
+Description: Search complete facility categories with case and outer whitespace ignored.
+Input: Search the validation fixture for " gEnErAl ", then for "Missing Category".
+Expected: Return all three General facilities; return zero and a clear message for
+the missing category.
+Actual: Not run yet.
+Result: NOT RUN
+
+Test F-23
+Description: Report category counts and percentages, including an empty database.
+Input: Display the report for the five-record validation fixture, then for an empty
+FacilityDatabase.
+Expected: General and gEnErAl are grouped and reported using the first spelling,
+General, as 3 (60.0%); total is 5. The empty report states that no categories are
+available and shows total zero without dividing by zero.
+Actual: Not run yet.
+Result: NOT RUN

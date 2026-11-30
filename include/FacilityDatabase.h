@@ -32,6 +32,15 @@ public:
     // Validates and searches a user-supplied ID through the custom hash table.
     bool searchById(const std::string& id, std::ostream& output) const;
 
+    // Searches complete facility names, ignoring case and outer whitespace.
+    std::size_t searchByName(const std::string& name, std::ostream& output) const;
+
+    // Searches complete categories, ignoring case and outer whitespace.
+    std::size_t searchByCategory(const std::string& category, std::ostream& output) const;
+
+    // Displays counts and one-decimal percentages grouped by category.
+    void displayCategoryReport(std::ostream& output) const;
+
     // Reports the number of accepted facilities.
     std::size_t size() const;
 
@@ -51,6 +60,9 @@ private:
 
     // Converts ASCII letters to uppercase for identifiers and comparisons.
     static std::string uppercase(const std::string& text);
+
+    // Displays the shared fields of one facility record.
+    static void displayFacility(const Facility& facility, std::ostream& output);
 
     // Checks the required F followed by exactly three decimal digits format.
     static bool validId(const std::string& id);

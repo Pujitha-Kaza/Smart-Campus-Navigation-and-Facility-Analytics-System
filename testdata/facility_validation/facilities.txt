@@ -8,6 +8,6 @@ F004|Too|Many|Fields|Here
 F005|||Category
 x006|Invalid ID|Library|General
 F007|Unknown Building|Nowhere|General
-F008|Shared Name|Student Union|General
+F008|Shared Name|Student Union|gEnErAl
 F009|Hash # in name|Science Building|Research
 F010|Shared Name|Library|General

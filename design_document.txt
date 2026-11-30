@@ -93,3 +93,14 @@ number, and a reason. A missing file prints an error and a zero-count summary;
 the other files still load and the menu remains usable. Facilities validate
 building references against accepted graph buildings, which is why the required
 load order is enforced by main.cpp.
+
+Final Facility Name and Category Search and Report
+--------------------------------------------------
+Facility name and category searches scan the accepted facility vector and
+compare complete values after trimming the query and converting ASCII letters
+to uppercase. Matches are displayed in accepted file order, so repeated names
+are all retained and returned. The category report groups category values by
+the same case-insensitive key, preserves the spelling from the first accepted
+facility in each group, and calculates one-decimal percentages from the total
+number of accepted facilities. When no facilities are loaded, it reports that
+no categories are available and prints total zero without dividing by zero.
